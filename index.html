@@ -1,0 +1,558 @@
+<!doctype html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orion ERP</title><style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16263e;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}aside{width:224px;background:#11213a;color:white;position:fixed;height:100vh;padding:28px 14px}aside h2{font-size:21px;letter-spacing:.8px;padding-left:12px;margin:0 0 30px}nav button{display:block;width:100%;border:0;text-align:left;padding:14px 15px;background:transparent;color:#dae7fa;border-radius:12px;cursor:pointer;margin:2px 0;font-size:14px}nav button.on,nav button:hover{background:#2a446a;color:white}main{margin-left:224px;padding:36px;max-width:1700px}h1{font-size:26px;margin:0 0 8px}p.muted{color:#7c8ba5;margin-top:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0}.card,.panel{background:white;border:1px solid #e0e8f4;border-radius:15px;padding:22px;box-shadow:0 2px 14px #18315307}.card small{color:#8190a9}.card strong{display:block;font-size:28px;margin-top:10px}.panel{margin:18px 0}h3{margin:0 0 20px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}label{font-size:12px;font-weight:600;color:#40536d;display:block}input,select{font:inherit;width:100%;margin-top:6px;border:1px solid #d1dbed;border-radius:8px;padding:11px;background:white;color:#172b48}input:focus,select:focus{outline:2px solid #a9c6ff}button.primary{background:#3162e9;border:0;border-radius:9px;color:white;padding:12px 18px;cursor:pointer;font-weight:600}button.secondary,button.mini{background:#eef3ff;color:#234fa8;border:1px solid #dbe4fa;border-radius:8px;cursor:pointer;padding:9px 12px}button.mini{font-size:12px;padding:5px 8px;margin:2px}button.danger{color:#b43b3b;background:#fff2f2}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.toolbar input{max-width:270px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f7fc;color:#61728b;text-align:left}td,th{padding:12px 10px;border-bottom:1px solid #e8eef7}td{vertical-align:middle}td.actions{white-space:nowrap}.scroller{overflow:auto}.pill{border-radius:30px;padding:5px 10px;background:#e9f7f0;color:#17764e;white-space:nowrap}.pill.off{background:#f1f2f5;color:#606979}.pill.warn{background:#fff2df;color:#a66309}.line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin:8px 0}.line button{align-self:end}.hidden{display:none!important}#toast{position:fixed;bottom:20px;right:20px;background:#173a72;color:white;padding:14px 20px;border-radius:12px;display:none;max-width:480px;box-shadow:0 12px 40px #101c3e44}#toast.error{background:#a32d30}button:disabled{opacity:.55;cursor:wait}small.note{display:block;color:#73839c;margin-top:10px}@media(max-width:850px){aside{position:relative;width:100%;height:auto;padding:15px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}main{margin-left:0;padding:18px}.line{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px}
+.charts .panel{margin:0}.chart h3{margin-bottom:10px}.chart .muted{font-size:13px}
+.chart-row{display:grid;grid-template-columns:minmax(74px,32%) minmax(0,1fr);gap:12px;align-items:center;margin:12px 0;font-size:13px}
+.chart-row strong{overflow-wrap:anywhere}.bar-row{display:grid;grid-template-columns:minmax(12px,1fr) auto;gap:8px;align-items:center;margin:4px 0}
+.track{height:8px;border-radius:4px;background:#edf1f6;position:relative}.track i{position:absolute;height:100%;border-radius:4px}
+.track.signed::after{content:"";position:absolute;left:50%;height:100%;width:1px;background:#16263e}
+i.series-0,.legend .series-0::before{background:#3162e9}i.series-1,.legend .series-1::before{background:#007d62}
+.legend{display:flex;gap:14px;font-size:12px}.legend span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%}
+.pager{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:13px}
+.refresh{float:right;margin-left:10px}dialog{max-width:min(95vw,800px);border:1px solid #d1dbed;border-radius:14px;color:#16263e;padding:22px}
+dialog::backdrop{background:#11213a85}dialog form{display:flex;justify-content:flex-end;margin-bottom:12px}
+[hidden]{display:none!important}.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-screen form{width:min(100%,400px)}.login-screen label{margin-top:15px}
+.login-screen button{margin-top:18px}.login-screen p{color:#a32d30;margin-bottom:0}
+.account{padding:12px}.account p{font-size:13px;overflow-wrap:anywhere}
+</style></head><body><section id="loginScreen" class="login-screen"><form id="loginForm" class="panel">
+<h1>登入 Orion ERP</h1>
+<label>帳號<input id="loginName" autocomplete="username" maxlength="40" required></label>
+<label>密碼<input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" required></label>
+<button id="loginButton" type="submit" class="primary">登入</button><p id="loginError" role="alert"></p>
+</form></section><div id="erp" hidden><aside><h2>◇ ORION ERP</h2><nav id="nav"></nav><div class="account"><p id="accountLabel"></p><button type="button" class="secondary" onclick="signOut()">登出</button><button type="button" class="secondary" onclick="openPassword()">修改密碼</button></div></aside><main><h1 id="heading">營運總覽</h1><button type="button" class="secondary refresh" onclick="if(!BUSY)reload()">重新整理</button><p class="muted" id="desc">Google Sheets 即時企業資源整合管理系統</p><div id="content">資料載入中……</div></main></div><div id="toast" role="status" aria-live="polite"></div><dialog id="inspection"><form method="dialog"><button class="secondary">關閉</button></form><div id="inspection-body"></div></dialog><dialog id="temporaryDialog"><h3>臨時密碼</h3><p id="temporaryUsername"></p>
+<p>請將臨時密碼私下交給使用者。使用者登入後須自行設定新密碼。</p>
+<label>臨時密碼<input id="temporaryValue" readonly autocomplete="off" spellcheck="false" onclick="this.select()"></label>
+<form method="dialog"><button type="submit" class="secondary">關閉</button></form></dialog>
+<dialog id="passwordDialog"><form id="passwordForm">
+<h3>設定自己的密碼</h3><p id="passwordHint"></p>
+<label>目前密碼<input id="passwordPrevious" type="password" autocomplete="current-password" maxlength="128" required></label>
+<label>新密碼<input id="passwordNew" type="password" autocomplete="new-password" minlength="6" maxlength="18" required></label>
+<label>再次輸入新密碼<input id="passwordConfirm" type="password" autocomplete="new-password" minlength="6" maxlength="18" required></label>
+<p id="passwordError" role="alert"></p>
+<div><button id="passwordSave" class="primary" type="submit">儲存新密碼</button>
+<button type="button" class="secondary" onclick="closePassword()">返回</button></div>
+</form></dialog><style>#passwordForm{display:block}#passwordForm label{margin-top:12px}#passwordError{color:#a32d30}</style><script>
+const TABS=[['dashboard','▦ 營運總覽'],['products','▤ 商品管理'],['suppliers','♧ 供應商'],['customers','♙ 客戶管理'],['purchase','↓ 採購管理'],['sales','↗ 銷售管理'],['stock','▥ 庫存管理'],['audit','▧ 操作稽核'],['accounts','♙ 帳號管理']];
+const HEAD={products:['id','sku','name','unit','cost_price','sale_price','reorder_level','active'],suppliers:['id','name','contact','phone','email','active'],customers:['id','name','contact','phone','email','active']};
+const TITLES={id:'編號',sku:'SKU',name:'名稱',unit:'單位',cost_price:'成本單價',sale_price:'售價',reorder_level:'安全庫存',active:'狀態',contact:'聯絡人',phone:'電話',email:'Email'};
+let D={},PAGE='dashboard',EDIT=null,SEARCH='',BUSY=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=n=>'NT$ '+Number(n||0).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
+let identity=null, sessionToken='', sessionTimer, sessionCheckTimer;
+const roleNames={admin:'管理員',manager:'主管',operator:'作業員',viewer:'查閱者'};
+const can=permission=>identity?.permissions.includes(permission)===true;
+
+function remote(fn,...args) {
+  return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok)
+    .withFailureHandler(e=>no(Error(e.message||String(e))))[fn](...args));
+}
+
+async function api(fn,...args) {
+  const token=sessionToken;
+  try {
+    return await remote('rpc',token,fn,args);
+  } catch(error) {
+    if(sessionToken===token&&error.message.includes('AUTH_REQUIRED')) showLogin('登入已失效。若無法重新登入，請聯絡管理員。');
+    throw error;
+  }
+}
+
+function showLogin(message='') {
+  ++loadSequence;
+  clearTimeout(sessionTimer);
+  clearInterval(sessionCheckTimer);
+  D={};
+  identity=null;
+  sessionToken='';
+  PAGE='dashboard';
+  EDIT=null;
+  SEARCH='';
+  historySource=null;
+  historyRows=null;
+  Object.keys(offsets).forEach(key=>delete offsets[key]);
+  document.getElementById('content').textContent='';
+  document.getElementById('content').removeAttribute('aria-busy');
+  document.getElementById('history')?.replaceChildren();
+  const dialog=document.getElementById('inspection');
+  if(dialog.open)dialog.close();
+  document.getElementById('inspection-body').textContent='';
+  document.getElementById('passwordForm').reset();
+  if(document.getElementById('passwordDialog').open)document.getElementById('passwordDialog').close();
+  const temporary=document.getElementById('temporaryDialog');
+  if(temporary.open)temporary.close();
+  clearTemporary();
+  clearTimeout(window.toastTimer);
+  document.getElementById('toast').style.display='none';
+  document.getElementById('accountLabel').textContent='';
+  document.getElementById('erp').hidden=true;
+  document.getElementById('loginScreen').hidden=false;
+  document.getElementById('loginError').textContent=message;
+}
+
+async function signIn(event) {
+  event.preventDefault();
+  const button=document.getElementById('loginButton');
+  if(button.disabled)return;
+  button.disabled=true;
+  const password=document.getElementById('loginPassword');
+  const value=password.value;
+  password.value='';
+  document.getElementById('loginError').textContent='';
+  try {
+    const nonce=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+    const username=document.getElementById('loginName').value.trim().toLowerCase();
+    const proof=await passwordProof(username,value);
+    const result=await remote('login',username,proof,nonce);
+    sessionToken=result.token;
+    identity=result;
+    sessionCheckTimer=setInterval(checkSession,15000);
+    sessionTimer=setTimeout(()=>showLogin('登入已逾時，請重新登入。'),result.validForSeconds*1000);
+    document.getElementById('loginForm').reset();
+    document.getElementById('accountLabel').textContent=result.username+' · '+roleNames[result.role];
+    document.getElementById('loginScreen').hidden=true;
+    if(result.mustChange){
+      openPassword();
+      return;
+    }
+    document.getElementById('erp').hidden=false;
+    drawNav();
+    await reload();
+  } catch(error) {
+    showLogin(error.message);
+  } finally {
+    button.disabled=false;
+  }
+}
+
+async function passwordProof(username,password) {
+  if(/^[a-f0-9]{32}$/.test(password))return password;
+  const encoder=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({
+    name:'PBKDF2',hash:'SHA-256',salt:encoder.encode('orion-erp-password-v2:'+username),iterations:600000
+  },key,256);
+  return 'v2:'+Array.from(new Uint8Array(bits),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+
+function openPassword() {
+  if(!identity||BUSY)return;
+  document.getElementById('passwordForm').reset();
+  document.getElementById('passwordError').textContent='';
+  document.getElementById('passwordHint').textContent=identity.mustChange
+    ?'首次登入請用臨時密碼設定新密碼，長度為 6 至 18 個字元。':'請輸入目前密碼並設定 6 至 18 個字元的新密碼。';
+  document.getElementById('passwordDialog').showModal();
+}
+
+function closePassword() {
+  if(document.getElementById('passwordSave').disabled)return;
+  if(identity?.mustChange){signOut();return}
+  document.getElementById('passwordForm').reset();
+  document.getElementById('passwordDialog').close();
+}
+
+async function savePassword(event) {
+  event.preventDefault();
+  if(!identity)return;
+  const button=document.getElementById('passwordSave');
+  const error=document.getElementById('passwordError');
+  const previous=document.getElementById('passwordPrevious').value;
+  const next=document.getElementById('passwordNew').value;
+  const confirmValue=document.getElementById('passwordConfirm').value;
+  if(button.disabled)return;
+  if(next.length<6||next.length>18||!next.trim()){
+    error.textContent='請輸入 6 至 18 個字元的新密碼。';
+    return;
+  }
+  if(next!==confirmValue){error.textContent='兩次輸入的新密碼不同。';return}
+  const token=sessionToken;
+  const username=identity.username;
+  button.disabled=true;
+  error.textContent='';
+  try {
+    const [before,after]=await Promise.all([passwordProof(username,previous),passwordProof(username,next)]);
+    if(token!==sessionToken)return;
+    await remote('changePassword',token,before,after);
+    if(token===sessionToken)showLogin('密碼已更新，請用新密碼登入。');
+  } catch(failure) {
+    if(token!==sessionToken)return;
+    if(failure.message.includes('AUTH_REQUIRED'))showLogin('登入已逾時，請重新登入。');
+    else error.textContent=failure.message;
+  } finally {
+    button.disabled=false;
+  }
+}
+
+let checkingToken='';
+async function checkSession() {
+  const token=sessionToken;
+  if(!token||document.hidden||checkingToken===token)return;
+  checkingToken=token;
+  try {
+    await api('session');
+  } catch(_) {
+    // api handles confirmed revocation. Keep the session during a transient connection error.
+  } finally {
+    if(checkingToken===token)checkingToken='';
+  }
+}
+
+async function signOut() {
+  if(BUSY)return;
+  const token=sessionToken;
+  showLogin('已登出。');
+  try {
+    await remote('logout',token);
+  } catch(_) {
+    if(!identity)document.getElementById('loginError').textContent='已離開此頁。伺服器連線中斷，原登入將在有效時間結束後失效。';
+  }
+}
+function toast(msg,error=false){const e=document.getElementById('toast');e.className=error?'error':'';e.textContent=msg;e.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.style.display='none',4500)}
+let loadSequence=0;
+const offsets={};
+const pageSize=20;
+const statusText={draft:'草稿',approved:'已核准',processing:'處理中需核對',completed:'已完成',cancelled:'已取消'};
+async function reload() {
+  const sequence=++loadSequence;
+  const content=document.getElementById('content');
+  content.setAttribute('aria-busy','true');
+  try {
+    const data=PAGE==='accounts'?{accounts:await api('listAccounts')}:await api('loadPage',PAGE);
+    if(sequence!==loadSequence)return;
+    D=data;
+    render();
+  } catch(error) {
+    if(identity&&sequence===loadSequence)content.innerHTML=`<div class="panel" role="alert">${esc(error.message)}
+      <button class="secondary" onclick="reload()">重試</button></div>`;
+  } finally {
+    if(sequence===loadSequence)content.removeAttribute('aria-busy');
+  }
+}
+function go(page) {
+  if(BUSY||PAGE===page)return;
+  PAGE=page;
+  EDIT=null;
+  SEARCH='';
+  Object.keys(offsets).forEach(key=>delete offsets[key]);
+  drawNav();
+  document.getElementById('content').textContent='資料載入中……';
+  reload();
+}
+function pageRows(key,rows) {
+  offsets[key]=Math.min(offsets[key]||0,Math.max(0,Math.ceil(rows.length/pageSize)-1));
+  const start=offsets[key]*pageSize;
+  return rows.slice(start,start+pageSize);
+}
+function pager(key,count) {
+  const current=offsets[key]||0;
+  const pages=Math.ceil(count/pageSize);
+  if(pages<2)return '';
+  return `<div class="pager"><button class="secondary" type="button" onclick="turnPage('${key}',-1)" ${current===0?'disabled':''}>上一頁</button>
+    <span>第 ${current+1} / ${pages} 頁，共 ${count} 筆</span>
+    <button class="secondary" type="button" onclick="turnPage('${key}',1)" ${current+1===pages?'disabled':''}>下一頁</button></div>`;
+}
+function turnPage(key,delta) {
+  if(BUSY)return;
+  offsets[key]=Math.max(0,(offsets[key]||0)+delta);
+  if(HEAD[PAGE])refreshTable();
+  else if(PAGE==='purchase'||PAGE==='sales')orderHistory();
+  else render();
+}function drawNav(){document.getElementById('nav').innerHTML=TABS.filter(([id])=>(id!=='audit'||can('audit'))&&(id!=='accounts'||can('accounts'))).map(([id,t])=>`<button class="${PAGE===id?'on':''}" onclick="go('${id}')">${t}</button>`).join('');document.getElementById('heading').textContent=TABS.find(x=>x[0]===PAGE)?.[1].slice(2)||PAGE}function render(){drawNav();const c=document.getElementById('content');document.getElementById('desc').textContent='Orion ERP · Google Sheets 真實資料即時管理';if(PAGE==='dashboard')dashboard(c);else if(HEAD[PAGE])masters(c);else if(PAGE==='purchase'||PAGE==='sales')orders(c);else if(PAGE==='stock')stock(c);else if(PAGE==='audit')audit(c);else if(PAGE==='accounts')renderAccounts(c)}
+function chart(title,rows,series,format,note='',signed=false) {
+  const max=Math.max(1,...rows.flatMap(row=>series.map(([key])=>Math.abs(row[key]))));
+  return `<section class="panel chart"><h3>${title}</h3>${note?`<p class="muted">${note}</p>`:''}
+    <div class="legend">${series.map(([,label],i)=>`<span class="series-${i}">${label}</span>`).join('')}</div>
+    ${rows.map(row=>`<div class="chart-row"><strong>${esc(row.label)}</strong><div>
+      ${series.map(([key,label],i)=>{
+        const value=row[key],share=Math.abs(value)/max*100;
+        const left=signed?(value<0?50-share/2:50):0;
+        return `<div class="bar-row"><div class="track ${signed?'signed':''}" aria-hidden="true">
+          <i class="series-${i}" style="left:${left}%;width:${signed?share/2:share}%"></i></div>
+          <span aria-label="${label} ${format(value)}">${format(value)}</span></div>`;
+      }).join('')}</div></div>`).join('')||'<p class="muted">目前沒有符合條件的資料。</p>'}</section>`;
+}
+function dashboard(c) {
+  const d=D.dashboard;
+  if(!d)return;
+  const number=value=>Number(value).toLocaleString('zh-TW');
+  const months=d.months.map(row=>({...row,label:row.month}));
+  const cards=[['啟用商品',d.products],['啟用客戶',d.customers],['啟用供應商',d.suppliers],['採購單數',d.purchaseOrders],
+    ['銷售單數',d.salesOrders],['庫存成本總值',nt(d.stockValue)],['已入庫採購金額',nt(d.purchaseCost)],['已出貨營收',nt(d.salesRevenue)]];
+  const health=[['缺貨',d.stockHealth.out],['低庫存（仍有量）',d.stockHealth.low],['正常',d.stockHealth.normal]]
+    .map(([label,count])=>({label,count}));
+  c.innerHTML=`<section class="cards">${cards.map(([label,value])=>`<div class="card"><small>${label}</small><strong>${value}</strong></div>`).join('')}</section>
+    <div class="charts">
+    ${chart('近 6 個月營收與採購',months,[['sales','已出貨'],['purchase','已入庫']],nt,'依完成異動月份歸類，缺少異動日期時採建單月份。')}
+    ${chart('近 6 個月入庫與出貨',months,[['incoming','入庫'],['outgoing','出貨']],number,'依已完成訂單的庫存異動日期歸類。')}
+    ${chart('商品銷售金額排行',d.ranks,[['amount','銷售金額']],nt,'依已出貨商品明細統計，顯示前 8 名。')}
+    ${chart('已出貨毛利估算',d.ranks.length?[{label:'累計估算毛利',value:d.estimatedProfit}]:[],
+      [['value','估算毛利']],nt,'以目前商品成本估算。'+(d.missingCost?'缺少成本的明細 '+d.missingCost+' 筆已排除。':''),true)}
+    ${chart('採購與銷售單狀態',d.statuses.map(row=>({...row,label:statusText[row.status]})),[['purchase','採購單'],['sales','銷售單']],number)}
+    ${chart('庫存水位',health,[['count','啟用商品數']],number)}
+    </div><section class="panel"><h3>低庫存警示（${d.lowStock.length}）</h3><div class="scroller"><table>
+    <thead><tr><th>SKU</th><th>商品</th><th>現有數量</th><th>安全庫存</th></tr></thead>
+    <tbody>${pageRows('low',d.lowStock).map(row=>`<tr><td>${esc(row.sku)}</td><td>${esc(row.name)}</td>
+    <td>${number(row.qty)}</td><td>${number(row.level)}</td></tr>`).join('')||'<tr><td colspan="4">沒有低庫存警示</td></tr>'}
+    </tbody></table></div>${pager('low',d.lowStock.length)}</section>`;
+}function field(key,value,required=false) {
+  const numeric=['cost_price','sale_price','reorder_level'].includes(key);
+  const limits={sku:80,unit:30,phone:80,email:254};
+  const attrs=numeric?`type="number" min="0" step="${key==='reorder_level'?1:'0.01'}"`:
+    `type="${key==='email'?'email':'text'}" maxlength="${limits[key]||200}"`;
+  return `<label>${TITLES[key]||key}<input name="${key}" value="${esc(value)}" ${required?'required':''} ${attrs}></label>`;
+}function masters(c){const kind=PAGE,cols=HEAD[kind],list=D[kind]||[],selected=list.find(r=>Number(r.id)===Number(EDIT));c.innerHTML=`${can('master')?`<section class="panel"><h3>${selected?'編輯':'新增'}${kind==='products'?'商品':kind==='suppliers'?'供應商':'客戶'}</h3><form id="masterForm" class="form">${cols.filter(k=>!['id','active'].includes(k)).map(k=>field(k,selected?.[k]??(k==='unit'?'件':''),['sku','name','unit','cost_price','sale_price','reorder_level'].includes(k))).join('')}<button class="primary" type="submit">儲存資料</button><button class="secondary" type="button" onclick="EDIT=null;render()">取消 / 清除</button></form></section>`:''}<section class="panel"><div class="toolbar"><h3>資料清單</h3><input placeholder="搜尋資料" value="${esc(SEARCH)}" oninput="SEARCH=this.value;offsets.master=0;refreshTable()"></div><div class="scroller" id="tableWrap"></div></section>`;if(can('master'))document.getElementById('masterForm').onsubmit=saveForm;refreshTable()}
+function refreshTable(){const target=document.getElementById('tableWrap');if(!target)return;const kind=PAGE,cols=HEAD[kind],list=(D[kind]||[]).filter(row=>Object.values(row).some(v=>String(v).toLowerCase().includes(SEARCH.toLowerCase())));target.innerHTML=`<table><thead><tr>${cols.map(k=>`<th>${esc(TITLES[k])}</th>`).join('')}<th>操作</th></tr></thead><tbody>${pageRows('master',list).map(r=>`<tr>${cols.map(k=>`<td>${k==='active'?`<span class="pill ${Number(r.active)?'':'off'}">${Number(r.active)?'啟用':'停用'}</span>`:esc(r[k])}</td>`).join('')}<td class="actions">${can('master')?`<button class="mini" onclick="EDIT=${Number(r.id)};render();window.scrollTo(0,0)">編輯</button><button class="mini ${Number(r.active)?'danger':''}" onclick="toggleActive(${Number(r.id)},${Number(r.active)?0:1})">${Number(r.active)?'停用':'啟用'}</button>`:''}${can('delete')?`<button class="mini danger" onclick="removeRecord('deleteMaster',${Number(r.id)})">刪除</button>`:''}</td></tr>`).join('')||`<tr><td colspan="${cols.length+1}">尚無資料</td></tr>`}</tbody></table>${pager('master',list.length)}`}
+async function saveForm(e){e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));if(EDIT)obj.id=EDIT;await perform('saveMaster',[PAGE,obj],()=>{EDIT=null})}
+async function toggleActive(id,state){if(!confirm('確定'+(state?'啟用':'停用')+'此筆資料？'))return;await perform('setActive',[PAGE,id,state])}
+function choices(table,label='請選擇'){return `<option value="">${label}</option>`+(D[table]||[]).filter(x=>Number(x.active)===1).map(x=>`<option value="${Number(x.id)}">${esc(table==='products'?x.sku+' '+x.name:x.name)}</option>`).join('')}
+function lineHtml(){const id='l'+Date.now()+Math.floor(Math.random()*9999);return `<div class="line" id="${id}"><label>商品<select class="pid" required onchange="priceFor(this)">${choices('products')}</select></label><label>數量<input class="qty" type="number" min="1" step="1" value="1" required></label><label>單價<input class="price" type="number" min="0" step="0.01" required></label><button type="button" class="secondary" onclick="document.getElementById('${id}').remove()">移除</button></div>`}
+function addLine(){const lines=document.getElementById('lines');if(lines.children.length>=100){toast('每張訂單最多 100 項商品。',true);return}lines.insertAdjacentHTML('beforeend',lineHtml())}
+function priceFor(el){const p=(D.products||[]).find(x=>Number(x.id)===Number(el.value));if(p)el.closest('.line').querySelector('.price').value=PAGE==='purchase'?p.cost_price:p.sale_price}
+function orders(c) {
+  const type=PAGE;
+  const purchase=type==='purchase';
+  const party=purchase?'suppliers':'customers';
+  const title=purchase?'採購':'銷售';
+  c.innerHTML=`${can('create')?`<section class="panel"><h3>建立${title}單</h3><form id="orderForm">
+    <div class="form"><label>${purchase?'供應商':'客戶'}<select id="party" required>${choices(party)}</select></label></div>
+    <h3 style="margin-top:22px">訂單明細</h3><div id="lines"></div>
+    <button type="button" class="secondary" onclick="addLine()">＋ 新增商品列</button>
+    <button class="primary" type="submit">建立草稿單</button>
+    <small class="note">核准後確認${purchase?'入庫':'出貨'}，庫存才會更新。</small></form></section>`:''}
+    <section class="panel"><div class="toolbar"><h3>${title}歷史訂單</h3>
+    <input type="search" aria-label="搜尋歷史訂單" placeholder="搜尋單號、對象、狀態或商品"
+      value="${esc(SEARCH)}" oninput="SEARCH=this.value;offsets.orders=0;orderHistory()"></div>
+    <div id="history"></div></section>`;
+  if(can('create')){
+    addLine();
+    document.getElementById('orderForm').onsubmit=submitOrder;
+  }
+  orderHistory();
+}
+
+const retryTokens=new Map();
+async function submitOrder(event) {
+  event.preventDefault();
+  if(BUSY)return;
+  const lines=[...document.querySelectorAll('#lines .line')].map(row=>({
+    product_id:row.querySelector('.pid').value, qty:row.querySelector('.qty').value,
+    unit_price:row.querySelector('.price').value
+  }));
+  if(!lines.length||new Set(lines.map(row=>row.product_id)).size!==lines.length) {
+    toast('請加入至少一項商品，每項商品只能出現一次。',true);
+    return;
+  }
+  const type=PAGE,partyId=document.getElementById('party').value;
+  BUSY=true;
+  try {
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([type,partyId,lines])));
+    const key='orion-order-'+Array.from(new Uint8Array(hash)).join('.');
+    let token=retryTokens.get(key)||crypto.randomUUID();
+    try {
+      token=sessionStorage.getItem(key)||token;
+      sessionStorage.setItem(key,token);
+    } catch(_) {}
+    retryTokens.set(key,token);
+    await perform('createOrder',[type,partyId,lines,token],()=>{
+      retryTokens.delete(key);
+      try{sessionStorage.removeItem(key)}catch(_){}
+    },true);
+  } catch(error) {
+    toast(error.message,true);
+  } finally {
+    BUSY=false;
+  }
+}
+
+let historySource,historyRows;
+function orderHistory() {
+  const target=document.getElementById('history');
+  const type=PAGE,purchase=type==='purchase';
+  if(historySource!==D) {
+    const names=new Map((D[purchase?'suppliers':'customers']||[]).map(row=>[Number(row.id),row.name]));
+    const skus=new Map((D.products||[]).map(row=>[Number(row.id),row.sku]));
+    const details=new Map();
+    for(const item of D[type+'_items']||[]) {
+      const id=Number(item.order_id);
+      if(!details.has(id))details.set(id,[]);
+      details.get(id).push((skus.get(Number(item.product_id))||item.product_id)+' × '+item.qty);
+    }
+    historyRows=(D[type+'_orders']||[]).slice().reverse().map(row=>({
+      ...row, orderNo:(purchase?'PO-':'SO-')+row.id,
+      partyName:names.get(Number(row[purchase?'supplier_id':'customer_id']))||'—',
+      detail:(details.get(Number(row.id))||[]).join('、'),
+      label:row.status==='completed'?(purchase?'已入庫':'已出貨'):
+        Object.prototype.hasOwnProperty.call(statusText,row.status)?statusText[row.status]:row.status
+    }));
+    historySource=D;
+  }
+  const query=SEARCH.trim().toLowerCase();
+  const list=historyRows.filter(row=>[row.orderNo,row.partyName,row.detail,row.label,row.created_at]
+    .some(value=>String(value).toLowerCase().includes(query)));
+  target.innerHTML=`<div class="scroller"><table><thead><tr><th>單號</th><th>${purchase?'供應商':'客戶'}</th>
+    <th>明細</th><th>金額</th><th>狀態</th><th>建單時間</th><th>操作</th></tr></thead><tbody>
+    ${pageRows('orders',list).map(row=>{
+      const id=Number(row.id);
+      return `<tr><td>${esc(row.orderNo)}</td><td>${esc(row.partyName)}</td><td>${esc(row.detail)}</td><td>${nt(row.total)}</td>
+        <td><span class="pill ${row.status==='processing'?'warn':''}">${esc(row.label)}</span></td>
+        <td>${esc(row.created_at)}</td><td class="actions">
+        ${can('process')&&row.status==='draft'?`<button class="mini" onclick="actOrder('approveOrder',${id})">核准</button>`:''}
+        ${can('process')&&row.status==='approved'?`<button class="mini" onclick="actOrder('completeOrder',${id})">${purchase?'確認入庫':'確認出貨'}</button>`:''}
+        ${can('process')&&['draft','approved'].includes(row.status)?`<button class="mini danger" onclick="actOrder('cancelOrder',${id})">取消</button>`:''}
+        ${can('delete')&&['draft','cancelled'].includes(row.status)?`<button class="mini danger" onclick="removeRecord('deleteOrder',${id})">刪除</button>`:''}
+        <button class="mini" onclick="inspect(${id})">核對</button></td></tr>`;
+    }).join('')||'<tr><td colspan="7">沒有符合條件的訂單</td></tr>'}</tbody></table></div>${pager('orders',list.length)}`;
+}
+
+async function removeRecord(fn,id) {
+  if(BUSY||!confirm('確定刪除編號 '+id+'？此筆資料將從清單移除，試算表仍會保留紀錄。'))return;
+  await perform(fn,[PAGE,id],()=>{if(fn==='deleteMaster'&&EDIT===id)EDIT=null});
+}
+
+async function actOrder(fn,id) {
+  const phrase={approveOrder:'核准',completeOrder:PAGE==='purchase'?'入庫':'出貨',cancelOrder:'取消'}[fn];
+  if(confirm('確定'+phrase+'訂單 '+id+'？'))await perform(fn,[PAGE,id]);
+}
+
+function auditDetail(detail) {
+  return String(detail??'').replace(/^REQ:[a-f0-9-]+:[A-Za-z0-9_=-]+ /i,'').replace(/ \| TX:[a-f0-9-]+$/i,'');
+}
+async function inspect(id) {
+  if(BUSY)return;
+  const dialog=document.getElementById('inspection');
+  const body=document.getElementById('inspection-body');
+  body.textContent='載入核對資料……';
+  dialog.showModal();
+  try {
+    const token=sessionToken;
+    const result=await api('inspectOrder',PAGE,id);
+    if(token!==sessionToken||!dialog.open)return;
+    body.innerHTML=`<h3>訂單 ${id}　${esc(result.status)}</h3>
+      ${result.status==='processing'?'<p>舊版可能已部分寫入。目前庫存可能包含後續異動，請比對原始紀錄。</p>':''}
+      <div class="scroller"><table><thead><tr><th>商品編號</th><th>訂單數量</th><th>異動紀錄</th><th>目前庫存</th></tr></thead><tbody>
+      ${result.rows.map(row=>`<tr><td>${esc(row.product_id)}</td><td>${esc(row.expected.join('、')||'—')}</td>
+        <td>${row.movements.map(move=>esc('#'+move.id+'　'+move.qty+' → '+move.after+'　'+move.time)).join('<br>')||'無'}</td>
+        <td>${esc(row.current)}</td></tr>`).join('')||'<tr><td colspan="4">沒有明細或異動</td></tr>'}
+      </tbody></table></div>${can('audit')?`<h4>操作紀錄</h4><ul>${result.audit.map(row=>
+        `<li>${esc(row.created_at)}　${esc(row.action)}　${esc(auditDetail(row.detail))}</li>`).join('')||'<li>無</li>'}</ul>` : ''}`;
+  } catch(error) {
+    body.textContent=error.message;
+  }
+}function stock(c){const products=D.products||[],mov=D.stock_movements||[],balances=new Map((D.stock_balances||[]).map(row=>[Number(row.product_id),row.quantity])),skus=new Map(products.map(row=>[Number(row.id),row.sku]));c.innerHTML=`<section class="panel"><h3>即時庫存</h3><div class="scroller"><table><thead><tr><th>SKU</th><th>商品</th><th>現有庫存</th><th>安全庫存</th><th>成本總值</th><th>狀態</th></tr></thead><tbody>${pageRows('balances',products).map(p=>{const qty=Number(balances.get(Number(p.id))||0),low=qty<=Number(p.reorder_level);return `<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${qty}</td><td>${esc(p.reorder_level)}</td><td>${nt(qty*Number(p.cost_price))}</td><td><span class="pill ${low?'warn':''}">${low?'低庫存':'正常'}</span></td></tr>`}).join('')}</tbody></table></div>${pager('balances',products.length)}</section><section class="panel"><h3>出入庫異動歷史</h3><div class="scroller"><table><thead><tr><th>編號</th><th>商品</th><th>來源單號</th><th>異動數量</th><th>結存</th><th>時間</th></tr></thead><tbody>${pageRows('movements',mov.slice().reverse()).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(skus.get(Number(r.product_id))||r.product_id)}</td><td>${esc(r.order_type)} #${esc(r.order_id)}</td><td>${Number(r.change_qty)>0?'+':''}${esc(r.change_qty)}</td><td>${esc(r.balance_after)}</td><td>${esc(r.created_at)}</td></tr>`).join('')||'<tr><td colspan="6">尚無異動</td></tr>'}</tbody></table></div>${pager('movements',mov.length)}</section>`}
+const ACCOUNT_AUDIT = {
+  ACCOUNT_CREATE:'新增帳號', ACCOUNT_ROLE:'變更角色', ACCOUNT_RESET:'重設臨時密碼',
+  ACCOUNT_DISABLE:'停用帳號', ACCOUNT_ENABLE:'重新啟用帳號'
+};
+function audit(c){c.innerHTML=`<section class="panel"><h3>操作稽核紀錄</h3><div class="scroller"><table><thead><tr><th>時間</th><th>操作</th><th>類型</th><th>目標</th><th>詳情</th><th>操作者</th></tr></thead><tbody>${pageRows('audit',(D.audit_logs||[]).slice().reverse()).map(r=>`<tr><td>${esc(r.created_at)}</td><td>${esc(r.entity==='accounts'?(ACCOUNT_AUDIT[r.action]||r.action):r.action)}</td><td>${esc(r.entity==='accounts'?'使用者帳號':r.entity)}</td><td>${esc(r.entity_id)}</td><td>${esc(auditDetail(r.detail))}</td><td>${esc(r.actor)}</td></tr>`).join('')||'<tr><td colspan="6">尚無資料</td></tr>'}</tbody></table></div>${pager('audit',(D.audit_logs||[]).length)}</section>`}
+async function perform(fn,args,onSaved,alreadyBusy=false) {
+  if(BUSY&&!alreadyBusy)return;
+  BUSY=true;
+  const controls=[...document.querySelectorAll('button:not(:disabled)')];
+  controls.forEach(button=>{button.disabled=true});
+  try {
+    const result=await api(fn,...args);
+    if(onSaved)onSaved();
+    toast(fn==='deleteMaster'||fn==='deleteOrder'?(result?.already?'此筆資料已刪除。':'已刪除，稽核紀錄已保留。'):result?.already?'這筆訂單已完成，庫存無須再次更新。':'操作成功，已寫入 Google Sheets');
+    await reload();
+  } catch(error) {
+    if(identity)toast(error.message,true);
+  } finally {
+    controls.forEach(button=>{button.disabled=false});
+    BUSY=false;
+  }
+}
+function roleOptions(selected) {
+  return Object.entries(roleNames).map(([value,label])=>
+    `<option value="${value}" ${selected===value?'selected':''}>${label}</option>`).join('');
+}
+
+function renderAccounts(content) {
+  if(!can('accounts'))return;
+  const accounts=D.accounts||[];
+  content.innerHTML=`<section class="panel"><h3>新增帳號</h3>
+    <form id="createAccountForm" class="form">
+      <label>帳號<input name="username" required minlength="3" maxlength="40" autocomplete="off"></label>
+      <label>角色<select name="role">${roleOptions('viewer')}</select></label>
+      <button class="primary" type="submit">新增並產生臨時密碼</button>
+    </form><small class="note">帳號可用英數字、句點、底線或連字號，並以英數字開頭。</small></section>
+    <section class="panel"><h3>使用者帳號</h3><div class="scroller">
+    <table><thead><tr><th>帳號</th><th>角色</th><th>帳號狀態</th><th>密碼狀態</th><th>操作</th></tr></thead>
+    <tbody>${accounts.map((account,i)=>`<tr><td>${esc(account.username)}${account.username===identity.username?'（目前帳號）':''}</td>
+      <td><select id="role-${i}" aria-label="${esc(account.username)} 的角色">${roleOptions(account.role)}</select></td>
+      <td><span class="pill ${account.disabled?'off':''}">${account.disabled?'已停用':'啟用中'}</span></td>
+      <td>${account.mustChange?'待設定個人密碼':'已設定個人密碼'}</td>
+      <td class="actions"><button class="mini" type="button" onclick="saveAccountRole(${i})">儲存角色</button>
+        ${account.username===identity.username?'':`<button class="mini danger" type="button" onclick="resetAccount(${i})">重設臨時密碼</button>
+          <button class="mini ${account.disabled?'':'danger'}" type="button" onclick="toggleAccount(${i})">
+          ${account.disabled?'重新啟用':'停用帳號'}</button>`}</td>
+      </tr>`).join('')}</tbody></table></div></section>`;
+  document.getElementById('createAccountForm').onsubmit=event=>{
+    event.preventDefault();
+    const fields=new FormData(event.currentTarget);
+    editAccount('create',String(fields.get('username')).trim().toLowerCase(),fields.get('role'));
+  };
+}
+
+function saveAccountRole(index) {
+  const account=D.accounts[index];
+  const role=document.getElementById('role-'+index).value;
+  if(account.role===role){toast('角色沒有變更。');return}
+  if(confirm(`將 ${account.username} 的角色改為${roleNames[role]}？`))editAccount('role',account.username,role);
+}
+
+function resetAccount(index) {
+  const {username}=D.accounts[index];
+  if(confirm(`重設 ${username} 的密碼？原有密碼和登入工作階段將失效。`))editAccount('reset',username);
+}
+
+function toggleAccount(index) {
+  const {username,disabled}=D.accounts[index];
+  const message=disabled?`重新啟用 ${username}？`:`停用 ${username}？此帳號將登出，既有操作紀錄會保留。`;
+  if(confirm(message))editAccount(disabled?'enable':'disable',username);
+}
+
+function clearTemporary() {
+  document.getElementById('temporaryValue').value='';
+  document.getElementById('temporaryUsername').textContent='';
+}
+
+async function editAccount(operation,username,role) {
+  if(BUSY||!can('accounts'))return;
+  BUSY=true;
+  const controls=[...document.querySelectorAll('#erp button:not(:disabled), #erp select:not(:disabled)')];
+  controls.forEach(control=>{control.disabled=true});
+  const token=sessionToken;
+  let temporary;
+  try {
+    const request={operation,username};
+    if(role)request.role=role;
+    if(operation==='create'||operation==='reset') {
+      const hex=bytes=>Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+      temporary=hex(crypto.getRandomValues(new Uint8Array(16)));
+      const bytes=new TextEncoder().encode('orion-password-v1:'+temporary);
+      request.temporaryHash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
+    }
+    if(token!==sessionToken)return;
+    await api('manageAccount',request);
+    if(token!==sessionToken)return;
+    if(temporary){
+      document.getElementById('temporaryUsername').textContent='帳號 '+username;
+      document.getElementById('temporaryValue').value=temporary;
+      document.getElementById('temporaryDialog').showModal();
+    } else {
+      toast({role:'角色已更新。',disable:'帳號已停用。',enable:'帳號已重新啟用。'}[operation]);
+    }
+    await reload();
+  } catch(error) {
+    if(identity)toast(error.message,true);
+  } finally {
+    controls.forEach(control=>{control.disabled=false});
+    BUSY=false;
+  }
+}
+
+document.addEventListener('visibilitychange',checkSession);
+document.getElementById('temporaryDialog').onclose=clearTemporary;
+document.getElementById('loginForm').onsubmit=signIn;
+document.getElementById('passwordForm').onsubmit=savePassword;
+document.getElementById('passwordDialog').oncancel=event=>{event.preventDefault();closePassword()};</script></body></html>
